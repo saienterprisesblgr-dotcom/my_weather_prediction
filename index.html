@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      min-height:100vh;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      display:flex; justify-content:center; align-items:center;
+      font-family:'Segoe UI', sans-serif; padding:20px;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 36px;
+      width: 100%; max-width: 420px;
+      color: white; text-align: center;
+    }
+    h1 { font-size: 28px; margin-bottom: 24px; color: #e94560; }
+    .search { display:flex; gap:10px; margin-bottom:28px; }
+    input {
+      flex:1; padding:14px 18px; border-radius:12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color:white; font-size:16px; outline:none;
+    }
+    input::placeholder { color: rgba(255,255,255,0.5); }
+    button {
+      padding:14px 20px; border-radius:12px;
+      background:#e94560; color:white;
+      border:none; font-size:16px; cursor:pointer;
+    }
+    button:hover { background:#c73652; }
+    .weather { display:none; }
+    .emoji { font-size:80px; margin:10px 0; }
+    .temp { font-size:64px; font-weight:bold; color:#e94560; }
+    .city { font-size:26px; margin:8px 0; }
+    .desc { font-size:18px; color:rgba(255,255,255,0.7); text-transform:capitalize; margin-bottom:24px; }
+    .details {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:14px; margin-top:10px;
+    }
+    .detail-box {
+      background: rgba(255,255,255,0.08);
+      border-radius:14px; padding:16px;
+    }
+    .detail-box .label { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:6px; }
+    .detail-box .value { font-size:20px; font-weight:bold; }
+    .error { color:#e94560; font-size:16px; margin-top:10px; display:none; }
+    .loading { display:none; color:rgba(255,255,255,0.6); margin:10px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌤️ Weather App</h1>
+    <div class="search">
+      <input type="text" id="cityInput" placeholder="Shahar ka naam likho..." />
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <p class="loading" id="loading">⏳ Loading...</p>
+    <p class="error" id="error">❌ Shahar nahi mila!</p>
+    <div class="weather" id="weather">
+      <div class="emoji" id="emoji"></div>
+      <div class="temp" id="temp"></div>
+      <div class="city" id="city"></div>
+      <div class="desc" id="desc"></div>
+      <div class="details">
+        <div class="detail-box">
+          <div class="label">💧 Humidity</div>
+          <div class="value" id="humidity"></div>
+        </div>
+        <div class="detail-box">
+          <div class="label">💨 Wind</div>
+          <div class="value" id="wind"></div>
+        </div>
+        <div class="detail-box">
+          <div class="label">🌡️ Feels Like</div>
+          <div class="value" id="feels"></div>
+        </div>
+        <div class="detail-box">
+          <div class="label">👁️ Visibility</div>
+          <div class="value" id="visibility"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = '4bb8e5e61e3a7b9e65dc63b171d89714';
+
+    const weatherEmojis = {
+      'Clear': '☀️', 'Clouds': '☁️', 'Rain': '🌧️',
+      'Drizzle': '🌦️', 'Thunderstorm': '⛈️',
+      'Snow': '❄️', 'Mist': '🌫️', 'Haze': '🌫️', 'Fog': '🌫️'
+    };
+
+    document.getElementById('cityInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') getWeather();
+    });
+
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return;
+
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('weather').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+
+      try {
+        const res = await fetch(
+          https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric
+        );
+        const data = await res.json();
+
+        if (data.cod !== 200) throw new Error();
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('weather').style.display = 'block';
+
+        const main = data.weather[0].main;
+        document.getElementById('emoji').innerText = weatherEmojis[main] || '🌤️';
+        document.getElementById('temp').innerText = Math.round(data.main.temp) + '°C';
+        document.getElementById('city').innerText = data.name + ', ' + data.sys.country;
+        document.getElementById('desc').innerText = data.weather[0].description;
+        document.getElementById('humidity').innerText = data.main.humidity + '%';
+        document.getElementById('wind').innerText = Math.round(data.wind.speed * 3.6) + ' km/h';
+        document.getElementById('feels').innerText = Math.round(data.main.feels_like) + '°C';
+        document.getElementById('visibility').innerText = (data.visibility / 1000).toFixed(1) + ' km';
+
+      } catch {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
